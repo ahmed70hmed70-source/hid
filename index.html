@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق نتائج كرة اليد الاحترافي</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Google Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== RESET & BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* Primary Colors */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            
+            /* Team Colors */
+            --team1-color: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            --team2-color: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            
+            /* Action Colors */
+            --shot-color: linear-gradient(135deg, #ffa726 0%, #ff7043 100%);
+            --goal-color: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+            --suspension-color: linear-gradient(135deg, #ffca28 0%, #ffa000 100%);
+            --yellow-card: linear-gradient(135deg, #ffeb3b 0%, #ffc107 100%);
+            --red-card: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            
+            /* Neutral Colors */
+            --dark-bg: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            --light-bg: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
+            --white: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            
+            /* Shadows */
+            --shadow-light: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 8px 25px rgba(0, 0, 0, 0.15);
+            --shadow-heavy: 0 15px 35px rgba(0, 0, 0, 0.2);
+            
+            /* Fonts */
+            --font-primary: 'Cairo', 'Tajawal', sans-serif;
+            --font-secondary: 'Tajawal', 'Cairo', sans-serif;
+            
+            /* Transitions */
+            --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-medium: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        body {
+            font-family: var(--font-primary);
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* ===== RESPONSIVE LAYOUT ===== */
+        .app-container {
+            max-width: 100vw;
+            margin: 0 auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-height: 100vh;
+        }
+        
+        /* ===== TIMER SECTION ===== */
+        .timer-section {
+            background: var(--white);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: var(--shadow-medium);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .timer-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .timer-display {
+            text-align: center;
+        }
+        
+        .timer-text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: block;
+            margin-bottom: 15px;
+            font-family: var(--font-secondary);
+        }
+        
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .control-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font-primary);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            box-shadow: var(--shadow-light);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: var(--transition-medium);
+        }
+        
+        .control-btn:hover::before {
+            left: 100%;
+        }
+        
+        .start-btn {
+            background: var(--goal-color);
+            color: var(--white);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .stop-btn {
+            background: var(--red-card);
+            color: var(--white);
+        }
+        
+        .stop-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* ===== SCORE SECTION ===== */
+        .score-section {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .team-score {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-medium);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition-medium);
+        }
+        
+        .team-score:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-heavy);
+        }
+        
+        .team1-score {
+            border-left: 5px solid #ff6b6b;
+        }
+        
+        .team2-score {
+            border-right: 5px solid #4ecdc4;
+        }
+        
+        .team-info {
+            text-align: center;
+        }
+        
+        .team-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+        }
+        
+        .score-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .score-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            font-size: 1.2rem;
+            color: var(--white);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .score-btn.decrease {
+            background: var(--red-card);
+        }
+        
+        .score-btn.increase {
+            background: var(--goal-color);
+        }
+        
+        .score-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .vs-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--white);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+        }
+        
+        .vs-text {
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* ===== PLAYERS SECTION ===== */
+        .players-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .team-players {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-medium);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .team-header {
+            margin-bottom: 20px;
+        }
+        
+        .team-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .team-title i {
+            color: #667eea;
+        }
+        
+        .add-player-form {
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-family: var(--font-primary);
+            font-size: 1rem;
+            transition: var(--transition-medium);
+            background: #f8f9fa;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .add-btn {
+            padding: 12px 20px;
+            background: var(--accent-gradient);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-family: var(--font-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-light);
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .players-list {
+            max-height: 300px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #667eea #f1f3f4;
+        }
+        
+        .players-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .players-list::-webkit-scrollbar-track {
+            background: #f1f3f4;
+            border-radius: 3px;
+        }
+        
+        .players-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+        
+        /* ===== PLAYER ITEM ===== */
+        .player-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            border-left: 4px solid #667eea;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .player-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: var(--transition-medium);
+        }
+        
+        .player-item:hover::before {
+            left: 100%;
+        }
+        
+        .player-item:hover {
+            transform: translateX(-5px) translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            border-left-color: #5a67d8;
+        }
+        
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .player-number {
+            background: var(--primary-gradient);
+            color: var(--white);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-light);
+        }
+        
+        .player-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .delete-player {
+            background: var(--red-card);
+            color: var(--white);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-light);
+        }
+        
+        .delete-player:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* ===== PLAYER STATS ===== */
+        .player-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            transition: var(--transition-medium);
+            border: 2px solid transparent;
+        }
+        
+        .stat-item:hover {
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-2px);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--text-dark);
+        }
+        
+        .shots-stat .stat-value {
+            color: #ff7043;
+        }
+        
+        .goals-stat .stat-value {
+            color: #43a047;
+        }
+        
+        .percentage-stat .stat-value {
+            color: #8e44ad;
+        }
+        
+        .percentage-bar {
+            width: 100%;
+            height: 4px;
+            background: #ecf0f1;
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        
+        .percentage-fill {
+            height: 100%;
+            background: var(--goal-color);
+            border-radius: 2px;
+            transition: var(--transition-slow);
+            position: relative;
+        }
+        
+        .percentage-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        /* ===== ACTION BUTTONS ===== */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            font-family: var(--font-primary);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            box-shadow: var(--shadow-light);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .events-btn {
+            background: var(--secondary-gradient);
+            color: var(--white);
+            position: relative;
+        }
+        
+        .teams-btn {
+            background: var(--accent-gradient);
+            color: var(--white);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4757;
+            color: var(--white);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-light);
+        }
+        
+        /* ===== MODALS ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: var(--white);
+            margin: 5% auto;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 85%;
+            overflow-y: auto;
+            box-shadow: var(--shadow-heavy);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px) scale(0.9);
+                opacity: 0;
+            }
+            
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition-fast);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            background: #f8f9fa;
+            color: var(--text-dark);
+        }
+        
+        /* ===== PLAYER ACTIONS MODAL ===== */
+        .player-modal {
+            max-width: 500px;
+        }
+        
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 25px;
+        }
+        
+        .action-grid .shot-action {
+            grid-column: 1 / -1;
+        }
+        
+        .action-card {
+            background: var(--white);
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .shot-action {
+            border-color: #ff7043;
+        }
+        
+        .shot-action:hover {
+            background: linear-gradient(135deg, #ff7043 0%, #ff5722 100%);
+            color: var(--white);
+        }
+        
+        .goal-action {
+            border-color: #43a047;
+        }
+        
+        .goal-action:hover {
+            background: var(--goal-color);
+            color: var(--white);
+        }
+        
+        .suspension-action {
+            border-color: #ffa000;
+        }
+        
+        .suspension-action:hover {
+            background: var(--suspension-color);
+            color: var(--white);
+        }
+        
+        .yellow-action {
+            border-color: #ffc107;
+        }
+        
+        .yellow-action:hover {
+            background: var(--yellow-card);
+            color: var(--text-dark);
+        }
+        
+        .red-action {
+            border-color: #f44336;
+        }
+        
+        .red-action:hover {
+            background: var(--red-card);
+            color: var(--white);
+        }
+        
+        .action-icon {
+            font-size: 2rem;
+        }
+        
+        .action-text {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        /* ===== EVENTS MODAL ===== */
+        .events-modal {
+            max-width: 600px;
+        }
+        
+        .events-content {
+            padding: 25px;
+        }
+        
+        .events-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .event-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .event-time {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .event-description {
+            color: var(--text-dark);
+        }
+        
+        .clear-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--red-card);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-family: var(--font-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* ===== TEAMS MODAL ===== */
+        .teams-modal {
+            max-width: 450px;
+        }
+        
+        .teams-form {
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-family: var(--font-primary);
+            font-size: 1rem;
+            transition: var(--transition-medium);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .update-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--goal-color);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-family: var(--font-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .update-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 15px 20px;
+            box-shadow: var(--shadow-heavy);
+            transform: translateX(400px);
+            transition: var(--transition-medium);
+            z-index: 1001;
+            border-left: 4px solid #43a047;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification-icon {
+            font-size: 1.2rem;
+            color: #43a047;
+        }
+        
+        .notification-text {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        /* ===== RESPONSIVE DESIGN ===== */
+        
+        /* Landscape Mobile (Primary Target) */
+        @media screen and (max-width: 768px) and (orientation: landscape) {
+            .app-container {
+                padding: 8px;
+                gap: 10px;
+            }
+            
+            .timer-text {
+                font-size: 2.5rem;
+            }
+            
+            .timer-controls {
+                gap: 10px;
+            }
+            
+            .control-btn {
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+            
+            .score-section {
+                gap: 10px;
+            }
+            
+            .team-score {
+                padding: 15px;
+            }
+            
+            .team-name {
+                font-size: 1.1rem;
+                margin-bottom: 10px;
+            }
+            
+            .score-display {
+                font-size: 2rem;
+            }
+            
+            .vs-divider {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .vs-text {
+                font-size: 1.2rem;
+            }
+            
+            .players-section {
+                gap: 10px;
+            }
+            
+            .team-players {
+                padding: 15px;
+            }
+            
+            .team-title {
+                font-size: 1rem;
+            }
+            
+            .player-item {
+                padding: 12px;
+                margin-bottom: 8px;
+            }
+            
+            .player-number {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+            
+            .player-name {
+                font-size: 1rem;
+            }
+            
+            .stat-item {
+                padding: 8px;
+            }
+            
+            .stat-value {
+                font-size: 1rem;
+            }
+            
+            .action-buttons {
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .action-btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .modal-content {
+                margin: 2% auto;
+                max-width: 95%;
+                max-height: 90%;
+            }
+            
+            .action-grid {
+                padding: 20px;
+                gap: 12px;
+            }
+            
+            .action-card {
+                padding: 15px;
+            }
+            
+            .action-icon {
+                font-size: 1.5rem;
+            }
+            
+            .action-text {
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Portrait Mobile */
+        @media screen and (max-width: 768px) and (orientation: portrait) {
+            .players-section {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .score-section {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .vs-divider {
+                order: -1;
+                margin: 0 auto;
+            }
+        }
+        
+        /* Small Screens */
+        @media screen and (max-width: 480px) {
+            .timer-text {
+                font-size: 2rem;
+            }
+            
+            .score-display {
+                font-size: 1.8rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+        
+        /* Large Screens */
+        @media screen and (min-width: 1200px) {
+            .app-container {
+                max-width: 1200px;
+                padding: 20px;
+                gap: 25px;
+            }
+            
+            .timer-text {
+                font-size: 4rem;
+            }
+            
+            .score-display {
+                font-size: 3rem;
+            }
+            
+            .vs-divider {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .vs-text {
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* High DPI Displays */
+        @media (-webkit-min-device-pixel-ratio: 2),
+        (min-resolution: 192dpi) {
+
+            .timer-text,
+            .score-display {
+                text-rendering: optimizeLegibility;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+        }
+        
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .percentage-fill::after {
+                animation: none;
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --white: #1a1a1a;
+                --text-dark: #ffffff;
+                --text-light: #b0b0b0;
+                --light-bg: linear-gradient(135deg, #2c2c2c 0%, #1a1a1a 100%);
+            }
+            
+            body {
+                background: linear-gradient(135deg, #1a1a1a 0%, #2c2c2c 100%);
+            }
+            
+            .team-score,
+            .timer-section,
+            .team-players {
+                background: rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            
+            .player-item {
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            }
+            
+            .input-group input {
+                background: rgba(255, 255, 255, 0.05);
+                border-color: rgba(255, 255, 255, 0.1);
+                color: var(--text-dark);
+            }
+            
+            .input-group input:focus {
+                background: rgba(255, 255, 255, 0.1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header with Timer -->
+        <header class="timer-section">
+            <div class="timer-container">
+                <div class="timer-display">
+                    <span id="timer" class="timer-text">00:00</span>
+                    <div class="timer-controls">
+                        <button id="start-btn" class="control-btn start-btn">
+                            <i class="fas fa-play"></i>
+                            <span>ابدأ</span>
+                        </button>
+                        <button id="stop-btn" class="control-btn stop-btn">
+                            <i class="fas fa-pause"></i>
+                            <span>إيقاف</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Score Section -->
+        <section class="score-section">
+            <div class="team-score team1-score">
+                <div class="team-info">
+                    <h2 id="team1-name" class="team-name">مصر 1</h2>
+                    <div class="score-controls">
+                        <button class="score-btn decrease" onclick="changeScore('team1', -1)">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <div id="team1-score" class="score-display">0</div>
+                        <button class="score-btn increase" onclick="changeScore('team1', 1)">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="vs-divider">
+                <span class="vs-text">VS</span>
+            </div>
+            
+            <div class="team-score team2-score">
+                <div class="team-info">
+                    <h2 id="team2-name" class="team-name">مصر 2</h2>
+                    <div class="score-controls">
+                        <button class="score-btn decrease" onclick="changeScore('team2', -1)">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <div id="team2-score" class="score-display">0</div>
+                        <button class="score-btn increase" onclick="changeScore('team2', 1)">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Players Section -->
+        <section class="players-section">
+            <div class="team-players team1-players">
+                <div class="team-header">
+                    <h3 class="team-title">
+                        <i class="fas fa-users"></i>
+                        لاعبو <span id="team1-title">مصر 1</span>
+                    </h3>
+                </div>
+                
+                <div class="add-player-form">
+                    <div class="input-group">
+                        <input type="number" id="team1-player-number" placeholder="رقم اللاعب" min="1" max="99">
+                        <button onclick="addPlayer('team1')" class="add-btn">
+                            <i class="fas fa-user-plus"></i>
+                            إضافة
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="team1-players" class="players-list"></div>
+            </div>
+            
+            <div class="team-players team2-players">
+                <div class="team-header">
+                    <h3 class="team-title">
+                        <i class="fas fa-users"></i>
+                        لاعبو <span id="team2-title">مصر 2</span>
+                    </h3>
+                </div>
+                
+                <div class="add-player-form">
+                    <div class="input-group">
+                        <input type="number" id="team2-player-number" placeholder="رقم اللاعب" min="1" max="99">
+                        <button onclick="addPlayer('team2')" class="add-btn">
+                            <i class="fas fa-user-plus"></i>
+                            إضافة
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="team2-players" class="players-list"></div>
+            </div>
+        </section>
+        
+        <!-- Action Buttons -->
+        <section class="action-buttons">
+            <button id="events-btn" class="action-btn events-btn">
+                <i class="fas fa-bell"></i>
+                <span>أحداث المباراة</span>
+                <div class="notification-badge" id="events-count">0</div>
+            </button>
+            <button id="change-teams-btn" class="action-btn teams-btn">
+                <i class="fas fa-edit"></i>
+                <span>تغيير أسماء الفرق</span>
+            </button>
+        </section>
+    </div>
+    
+    <!-- Player Actions Modal -->
+    <div id="player-actions-modal" class="modal">
+        <div class="modal-content player-modal">
+            <div class="modal-header">
+                <h3 id="selected-player-name" class="modal-title">اللاعب المحدد</h3>
+                <button class="close-btn" onclick="closeModal('player-actions-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="action-grid">
+                <button class="action-card shot-action" onclick="recordEvent('shot')">
+                    <div class="action-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="action-text">تسديدة</div>
+                </button>
+                <button class="action-card goal-action" onclick="recordEvent('goal')">
+                    <div class="action-icon">
+                        <i class="fas fa-futbol"></i>
+                    </div>
+                    <div class="action-text">هدف</div>
+                </button>
+                <button class="action-card suspension-action" onclick="recordEvent('suspension')">
+                    <div class="action-icon">
+                        <i class="fas fa-pause-circle"></i>
+                    </div>
+                    <div class="action-text">إيقاف 2</div>
+                </button>
+                <button class="action-card yellow-action" onclick="recordEvent('yellow')">
+                    <div class="action-icon">
+                        <i class="fas fa-square"></i>
+                    </div>
+                    <div class="action-text">كارت أصفر</div>
+                </button>
+                <button class="action-card red-action" onclick="recordEvent('red')">
+                    <div class="action-icon">
+                        <i class="fas fa-square"></i>
+                    </div>
+                    <div class="action-text">كارت أحمر</div>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Events Modal -->
+    <div id="events-modal" class="modal">
+        <div class="modal-content events-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-history"></i>
+                    أحداث المباراة
+                </h3>
+                <button class="close-btn" onclick="closeModal('events-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="events-content">
+                <div id="events-list" class="events-list"></div>
+                <button id="clear-events" class="clear-btn">
+                    <i class="fas fa-trash"></i>
+                    مسح جميع الأحداث
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Change Teams Modal -->
+    <div id="change-teams-modal" class="modal">
+        <div class="modal-content teams-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-edit"></i>
+                    تغيير أسماء الفرق
+                </h3>
+                <button class="close-btn" onclick="closeModal('change-teams-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="teams-form">
+                <div class="form-group">
+                    <label for="new-team1-name">
+                        <i class="fas fa-flag"></i>
+                        اسم الفريق الأول:
+                    </label>
+                    <input type="text" id="new-team1-name" placeholder="اسم الفريق الأول">
+                </div>
+                <div class="form-group">
+                    <label for="new-team2-name">
+                        <i class="fas fa-flag"></i>
+                        اسم الفريق الثاني:
+                    </label>
+                    <input type="text" id="new-team2-name" placeholder="اسم الفريق الثاني">
+                </div>
+                <button onclick="updateTeamNames()" class="update-btn">
+                    <i class="fas fa-check"></i>
+                    تحديث
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <span class="notification-text"></span>
+        </div>
+    </div>
+    
+    <script>
+        // ===== GLOBAL VARIABLES =====
+        let gameData = {
+            timer: { minutes: 0, seconds: 0, isRunning: false },
+            teams: {
+                team1: { name: 'مصر 1', score: 0, players: [] },
+                team2: { name: 'مصر 2', score: 0, players: [] }
+            },
+            events: [],
+            selectedPlayer: null
+        };
+        
+        let timerInterval = null;
+        
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            loadGameData();
+            initializeEventListeners();
+            updateDisplay();
+            showNotification('مرحباً بك في تطبيق نتائج كرة اليد الاحترافي!', 'success');
+        });
+        
+        // ===== EVENT LISTENERS =====
+        function initializeEventListeners() {
+            // Timer controls
+            document.getElementById('start-btn').addEventListener('click', startTimer);
+            document.getElementById('stop-btn').addEventListener('click', stopTimer);
+            
+            // Action buttons
+            document.getElementById('events-btn').addEventListener('click', () => openModal('events-modal'));
+            document.getElementById('change-teams-btn').addEventListener('click', () => openModal('change-teams-modal'));
+            
+            // Modal controls
+            document.getElementById('clear-events').addEventListener('click', clearAllEvents);
+            
+            // Team name update
+            const updateBtn = document.querySelector('.update-btn');
+            if (updateBtn) {
+                updateBtn.addEventListener('click', updateTeamNames);
+            }
+            
+            // Close modals when clicking outside
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    closeModal(e.target.id);
+                }
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeAllModals();
+                }
+                if (e.key === ' ' && !e.target.matches('input')) {
+                    e.preventDefault();
+                    toggleTimer();
+                }
+            });
+            
+            // Enter key for adding players
+            document.getElementById('team1-player-number').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addPlayer('team1');
+                }
+            });
+            
+            document.getElementById('team2-player-number').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addPlayer('team2');
+                }
+            });
+        }
+        
+        // ===== TIMER FUNCTIONS =====
+        function startTimer() {
+            if (!gameData.timer.isRunning) {
+                gameData.timer.isRunning = true;
+                timerInterval = setInterval(updateTimer, 1000);
+                updateTimerDisplay();
+                recordGameEvent('بدء المباراة', 'timer');
+                showNotification('تم بدء المباراة', 'success');
+            }
+        }
+        
+        function stopTimer() {
+            if (gameData.timer.isRunning) {
+                gameData.timer.isRunning = false;
+                clearInterval(timerInterval);
+                updateTimerDisplay();
+                recordGameEvent('إيقاف المباراة', 'timer');
+                showNotification('تم إيقاف المباراة', 'info');
+            }
+        }
+        
+        function toggleTimer() {
+            if (gameData.timer.isRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        }
+        
+        function updateTimer() {
+            gameData.timer.seconds++;
+            if (gameData.timer.seconds >= 60) {
+                gameData.timer.seconds = 0;
+                gameData.timer.minutes++;
+            }
+            updateTimerDisplay();
+            saveGameData();
+        }
+        
+        function updateTimerDisplay() {
+            const timerElement = document.getElementById('timer');
+            const minutes = String(gameData.timer.minutes).padStart(2, '0');
+            const seconds = String(gameData.timer.seconds).padStart(2, '0');
+            timerElement.textContent = `${minutes}:${seconds}`;
+            
+            // Update button states
+            const startBtn = document.getElementById('start-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            
+            if (gameData.timer.isRunning) {
+                startBtn.style.opacity = '0.6';
+                stopBtn.style.opacity = '1';
+            } else {
+                startBtn.style.opacity = '1';
+                stopBtn.style.opacity = '0.6';
+            }
+        }
+        
+        // ===== SCORE FUNCTIONS =====
+        function changeScore(team, change) {
+            const newScore = gameData.teams[team].score + change;
+            if (newScore >= 0) {
+                gameData.teams[team].score = newScore;
+                updateScoreDisplay();
+                saveGameData();
+                
+                const teamName = gameData.teams[team].name;
+                const action = change > 0 ? 'زيادة' : 'تقليل';
+                recordGameEvent(`${action} نقطة لفريق ${teamName}`, 'score');
+                
+                // Add visual feedback
+                const scoreElement = document.getElementById(`${team}-score`);
+                scoreElement.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    scoreElement.style.transform = 'scale(1)';
+                }, 200);
+                
+                showNotification(`${action} نقطة لفريق ${teamName}`, change > 0 ? 'success' : 'warning');
+            }
+        }
+        
+        function updateScoreDisplay() {
+            document.getElementById('team1-score').textContent = gameData.teams.team1.score;
+            document.getElementById('team2-score').textContent = gameData.teams.team2.score;
+        }
+        
+        // ===== PLAYER FUNCTIONS =====
+        function addPlayer(team) {
+            const numberInput = document.getElementById(`${team}-player-number`);
+            const playerNumber = parseInt(numberInput.value);
+            
+            if (!playerNumber || playerNumber < 1 || playerNumber > 99) {
+                showNotification('يرجى إدخال رقم صحيح بين 1 و 99', 'error');
+                return;
+            }
+            
+            // Check if player number already exists
+            const existingPlayer = gameData.teams[team].players.find(p => p.number === playerNumber);
+            if (existingPlayer) {
+                showNotification('هذا الرقم موجود بالفعل في الفريق', 'error');
+                return;
+            }
+            
+            // Create new player with stats
+            const newPlayer = {
+                number: playerNumber,
+                stats: {
+                    shots: 0,
+                    goals: 0,
+                    percentage: 0
+                }
+            };
+            
+            gameData.teams[team].players.push(newPlayer);
+            numberInput.value = '';
+            updatePlayersDisplay();
+            saveGameData();
+            
+            const teamName = gameData.teams[team].name;
+            recordGameEvent(`إضافة اللاعب رقم ${playerNumber} لفريق ${teamName}`, 'player');
+            showNotification(`تم إضافة اللاعب رقم ${playerNumber}`, 'success');
+        }
+        
+        function removePlayer(team, playerNumber) {
+            const playerIndex = gameData.teams[team].players.findIndex(p => p.number === playerNumber);
+            if (playerIndex !== -1) {
+                gameData.teams[team].players.splice(playerIndex, 1);
+                updatePlayersDisplay();
+                saveGameData();
+                
+                const teamName = gameData.teams[team].name;
+                recordGameEvent(`حذف اللاعب رقم ${playerNumber} من فريق ${teamName}`, 'player');
+                showNotification(`تم حذف اللاعب رقم ${playerNumber}`, 'warning');
+            }
+        }
+        
+        function updatePlayersDisplay() {
+            ['team1', 'team2'].forEach(team => {
+                const container = document.getElementById(`${team}-players`);
+                container.innerHTML = '';
+                
+                gameData.teams[team].players.forEach(player => {
+                    const playerElement = createPlayerElement(team, player);
+                    container.appendChild(playerElement);
+                });
+                
+                // Update team titles
+                document.getElementById(`${team}-title`).textContent = gameData.teams[team].name;
+            });
+        }
+        
+        function createPlayerElement(team, player) {
+            const playerDiv = document.createElement('div');
+            playerDiv.className = 'player-item';
+            playerDiv.onclick = () => openPlayerActions(team, player.number);
+            
+            playerDiv.innerHTML = `
+        <div class="player-header">
+            <div class="player-info">
+                <div class="player-number">${player.number}</div>
+                <div class="player-name">اللاعب رقم ${player.number}</div>
+            </div>
+            <button class="delete-player" onclick="event.stopPropagation(); removePlayer('${team}', ${player.number})">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="player-stats">
+            <div class="stat-item shots-stat">
+                <div class="stat-label">التسديدات</div>
+                <div class="stat-value">${player.stats.shots}</div>
+            </div>
+            <div class="stat-item goals-stat">
+                <div class="stat-label">الأهداف</div>
+                <div class="stat-value">${player.stats.goals}</div>
+            </div>
+            <div class="stat-item percentage-stat">
+                <div class="stat-label">النسبة</div>
+                <div class="stat-value">${player.stats.percentage}%</div>
+                <div class="percentage-bar">
+                    <div class="percentage-fill" style="width: ${player.stats.percentage}%"></div>
+                </div>
+            </div>
+        </div>
+    `;
+            
+            return playerDiv;
+        }
+        
+        function openPlayerActions(team, playerNumber) {
+            const player = gameData.teams[team].players.find(p => p.number === playerNumber);
+            if (!player) return;
+            
+            gameData.selectedPlayer = { team, number: playerNumber };
+            
+            const playerName = `اللاعب رقم ${playerNumber} (${gameData.teams[team].name})`;
+            document.getElementById('selected-player-name').textContent = playerName;
+            
+            openModal('player-actions-modal');
+        }
+        
+        // ===== EVENT RECORDING =====
+        function recordEvent(eventType) {
+            if (!gameData.selectedPlayer) return;
+            
+            const { team, number } = gameData.selectedPlayer;
+            const player = gameData.teams[team].players.find(p => p.number === number);
+            if (!player) return;
+            
+            const teamName = gameData.teams[team].name;
+            const currentTime = `${String(gameData.timer.minutes).padStart(2, '0')}:${String(gameData.timer.seconds).padStart(2, '0')}`;
+            
+            let eventDescription = '';
+            let notificationMessage = '';
+            let notificationType = 'info';
+            
+            switch (eventType) {
+                case 'shot':
+                    player.stats.shots++;
+                    eventDescription = `تسديدة من اللاعب رقم ${number} (${teamName})`;
+                    notificationMessage = `تم تسجيل تسديدة للاعب رقم ${number}`;
+                    notificationType = 'info';
+                    break;
+                    
+                case 'goal':
+                    player.stats.shots++;
+                    player.stats.goals++;
+                    gameData.teams[team].score++;
+                    eventDescription = `هدف من اللاعب رقم ${number} (${teamName})`;
+                    notificationMessage = `هدف رائع للاعب رقم ${number}!`;
+                    notificationType = 'success';
+                    updateScoreDisplay();
+                    break;
+                    
+                case 'suspension':
+                    eventDescription = `إيقاف لمدة دقيقتين للاعب رقم ${number} (${teamName})`;
+                    notificationMessage = `إيقاف للاعب رقم ${number}`;
+                    notificationType = 'warning';
+                    break;
+                    
+                case 'yellow':
+                    eventDescription = `كارت أصفر للاعب رقم ${number} (${teamName})`;
+                    notificationMessage = `كارت أصفر للاعب رقم ${number}`;
+                    notificationType = 'warning';
+                    break;
+                    
+                case 'red':
+                    eventDescription = `كارت أحمر للاعب رقم ${number} (${teamName})`;
+                    notificationMessage = `كارت أحمر للاعب رقم ${number}`;
+                    notificationType = 'error';
+                    break;
+            }
+            
+            // Update player percentage
+            if (player.stats.shots > 0) {
+                player.stats.percentage = Math.round((player.stats.goals / player.stats.shots) * 100);
+            }
+            
+            // Record the event
+            recordGameEvent(eventDescription, 'player');
+            
+            // Update displays
+            updatePlayersDisplay();
+            saveGameData();
+            
+            // Show notification and close modal
+            showNotification(notificationMessage, notificationType);
+            closeModal('player-actions-modal');
+        }
+        
+        function recordGameEvent(description, type) {
+            const currentTime = `${String(gameData.timer.minutes).padStart(2, '0')}:${String(gameData.timer.seconds).padStart(2, '0')}`;
+            
+            gameData.events.push({
+                time: currentTime,
+                description: description,
+                type: type,
+                timestamp: Date.now()
+            });
+            
+            updateEventsDisplay();
+            updateEventsCount();
+            saveGameData();
+        }
+        
+        function updateEventsDisplay() {
+            const eventsList = document.getElementById('events-list');
+            eventsList.innerHTML = '';
+            
+            if (gameData.events.length === 0) {
+                eventsList.innerHTML = '<div class="no-events">لا توجد أحداث بعد</div>';
+                return;
+            }
+            
+            // Show events in reverse order (newest first)
+            gameData.events.slice().reverse().forEach(event => {
+                const eventElement = document.createElement('div');
+                eventElement.className = 'event-item';
+                eventElement.innerHTML = `
+            <div class="event-time">${event.time}</div>
+            <div class="event-description">${event.description}</div>
+        `;
+                eventsList.appendChild(eventElement);
+            });
+        }
+        
+        function updateEventsCount() {
+            const eventsCount = document.getElementById('events-count');
+            eventsCount.textContent = gameData.events.length;
+            
+            // Add animation for new events
+            eventsCount.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                eventsCount.style.transform = 'scale(1)';
+            }, 200);
+        }
+        
+        function clearAllEvents() {
+            if (gameData.events.length === 0) {
+                showNotification('لا توجد أحداث لمسحها', 'info');
+                return;
+            }
+            
+            if (confirm('هل أنت متأكد من مسح جميع الأحداث؟')) {
+                gameData.events = [];
+                updateEventsDisplay();
+                updateEventsCount();
+                saveGameData();
+                showNotification('تم مسح جميع الأحداث', 'success');
+            }
+        }
+        
+        // ===== TEAM MANAGEMENT =====
+        function updateTeamNames() {
+            const team1Name = document.getElementById('new-team1-name').value.trim();
+            const team2Name = document.getElementById('new-team2-name').value.trim();
+            
+            if (!team1Name || !team2Name) {
+                showNotification('يرجى إدخال أسماء الفريقين', 'error');
+                return;
+            }
+            
+            const oldTeam1Name = gameData.teams.team1.name;
+            const oldTeam2Name = gameData.teams.team2.name;
+            
+            gameData.teams.team1.name = team1Name;
+            gameData.teams.team2.name = team2Name;
+            
+            updateTeamNamesDisplay();
+            saveGameData();
+            
+            recordGameEvent(`تغيير اسم الفريق من "${oldTeam1Name}" إلى "${team1Name}"`, 'team');
+            recordGameEvent(`تغيير اسم الفريق من "${oldTeam2Name}" إلى "${team2Name}"`, 'team');
+            
+            showNotification('تم تحديث أسماء الفرق بنجاح', 'success');
+            closeModal('change-teams-modal');
+        }
+        
+        function updateTeamNamesDisplay() {
+            document.getElementById('team1-name').textContent = gameData.teams.team1.name;
+            document.getElementById('team2-name').textContent = gameData.teams.team2.name;
+            document.getElementById('team1-title').textContent = gameData.teams.team1.name;
+            document.getElementById('team2-title').textContent = gameData.teams.team2.name;
+        }
+        
+        // ===== MODAL FUNCTIONS =====
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                
+                // Populate modal content based on type
+                if (modalId === 'events-modal') {
+                    updateEventsDisplay();
+                } else if (modalId === 'change-teams-modal') {
+                    document.getElementById('new-team1-name').value = gameData.teams.team1.name;
+                    document.getElementById('new-team2-name').value = gameData.teams.team2.name;
+                }
+                
+                // Focus first input if exists
+                const firstInput = modal.querySelector('input');
+                if (firstInput) {
+                    setTimeout(() => firstInput.focus(), 100);
+                }
+            }
+        }
+        
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                
+                // Clear selected player when closing player actions modal
+                if (modalId === 'player-actions-modal') {
+                    gameData.selectedPlayer = null;
+                }
+            }
+        }
+        
+        function closeAllModals() {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+            document.body.style.overflow = 'auto';
+            gameData.selectedPlayer = null;
+        }
+        
+        // ===== NOTIFICATION SYSTEM =====
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('.notification-icon');
+            const text = notification.querySelector('.notification-text');
+            
+            // Set icon based on type
+            let iconClass = 'fas fa-info-circle';
+            let borderColor = '#3498db';
+            
+            switch (type) {
+                case 'success':
+                    iconClass = 'fas fa-check-circle';
+                    borderColor = '#27ae60';
+                    break;
+                case 'error':
+                    iconClass = 'fas fa-exclamation-circle';
+                    borderColor = '#e74c3c';
+                    break;
+                case 'warning':
+                    iconClass = 'fas fa-exclamation-triangle';
+                    borderColor = '#f39c12';
+                    break;
+            }
+            
+            icon.className = `notification-icon ${iconClass}`;
+            icon.style.color = borderColor;
+            notification.style.borderLeftColor = borderColor;
+            text.textContent = message;
+            
+            // Show notification
+            notification.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // ===== DATA PERSISTENCE =====
+        function saveGameData() {
+            try {
+                localStorage.setItem('handballGameData', JSON.stringify(gameData));
+            } catch (error) {
+                console.error('Error saving game data:', error);
+                showNotification('خطأ في حفظ البيانات', 'error');
+            }
+        }
+        
+        function loadGameData() {
+            try {
+                const savedData = localStorage.getItem('handballGameData');
+                if (savedData) {
+                    const parsedData = JSON.parse(savedData);
+                    
+                    // Merge with default structure to handle version updates
+                    gameData = {
+                        timer: parsedData.timer || { minutes: 0, seconds: 0, isRunning: false },
+                        teams: {
+                            team1: {
+                                name: parsedData.teams?.team1?.name || 'مصر 1',
+                                score: parsedData.teams?.team1?.score || 0,
+                                players: parsedData.teams?.team1?.players || []
+                            },
+                            team2: {
+                                name: parsedData.teams?.team2?.name || 'مصر 2',
+                                score: parsedData.teams?.team2?.score || 0,
+                                players: parsedData.teams?.team2?.players || []
+                            }
+                        },
+                        events: parsedData.events || [],
+                        selectedPlayer: null
+                    };
+                    
+                    // Ensure all players have stats
+                    ['team1', 'team2'].forEach(team => {
+                        gameData.teams[team].players.forEach(player => {
+                            if (!player.stats) {
+                                player.stats = { shots: 0, goals: 0, percentage: 0 };
+                            }
+                        });
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading game data:', error);
+                showNotification('خطأ في تحميل البيانات المحفوظة', 'error');
+            }
+        }
+        
+        // ===== DISPLAY UPDATE =====
+        function updateDisplay() {
+            updateTimerDisplay();
+            updateScoreDisplay();
+            updateTeamNamesDisplay();
+            updatePlayersDisplay();
+            updateEventsDisplay();
+            updateEventsCount();
+        }
+        
+        // ===== UTILITY FUNCTIONS =====
+        function resetGame() {
+            if (confirm('هل أنت متأكد من إعادة تعيين المباراة؟ سيتم فقدان جميع البيانات.')) {
+                gameData = {
+                    timer: { minutes: 0, seconds: 0, isRunning: false },
+                    teams: {
+                        team1: { name: 'مصر 1', score: 0, players: [] },
+                        team2: { name: 'مصر 2', score: 0, players: [] }
+                    },
+                    events: [],
+                    selectedPlayer: null
+                };
+                
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                
+                updateDisplay();
+                saveGameData();
+                showNotification('تم إعادة تعيين المباراة', 'success');
+            }
+        }
+        
+        // ===== KEYBOARD SHORTCUTS =====
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + R: Reset game
+            if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+                e.preventDefault();
+                resetGame();
+            }
+            
+            // Ctrl/Cmd + E: Open events
+            if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+                e.preventDefault();
+                openModal('events-modal');
+            }
+            
+            // Ctrl/Cmd + T: Change team names
+            if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+                e.preventDefault();
+                openModal('change-teams-modal');
+            }
+        });
+        
+        // ===== EXPORT FUNCTIONS (for debugging) =====
+        window.gameData = gameData;
+        window.resetGame = resetGame;
+    </script>
+</body>
+
+</html>
